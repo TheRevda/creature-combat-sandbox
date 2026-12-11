@@ -15,6 +15,10 @@ public:
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     void ReceiveHit(float Amount);
     void ApplyPulse();
+    void Attack();
+    void Lunge();
+    void Pulse();
+    void Dodge();
     float Health = 100.f;
     float MaxHealth = 100.f;
     float LungeCooldown = 0.f;
@@ -42,10 +46,6 @@ private:
     void Look(float Value);
     void SprintOn();
     void SprintOff();
-    void Attack();
-    void Lunge();
-    void Pulse();
-    void Dodge();
     bool CanAct() const;
     void HitOpponent(float Damage, float Reach);
 };

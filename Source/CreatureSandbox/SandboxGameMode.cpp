@@ -14,6 +14,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 ASandboxGameMode::ASandboxGameMode()
 {
@@ -29,6 +31,9 @@ void ASandboxGameMode::BeginPlay()
 {
     Super::BeginPlay();
     BuildArena();
+#if !UE_BUILD_SHIPPING
+    bSmokeTest=FParse::Param(FCommandLine::Get(),TEXT("SandboxSmokeTest"));
+#endif
     FActorSpawnParameters Spawn;
     Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
     Enemy=GetWorld()->SpawnActor<ASandboxEnemy>(FVector(650,0,100),FRotator(0,180,0),Spawn);
@@ -82,6 +87,11 @@ void ASandboxGameMode::BuildArena()
 void ASandboxGameMode::Tick(float Dt)
 {
     Super::Tick(Dt);
+    if(bSmokeTest)
+    {
+        SmokeWait+=Dt;
+        if(SmokeWait>.5f) { bSmokeTest=false; RunSmokeTest(); }
+    }
     if(bStarted && !bFinished) Elapsed+=Dt;
 }
 void ASandboxGameMode::StartEncounter() { if(!bFinished) bStarted=true; }

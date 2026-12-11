@@ -27,4 +27,7 @@ private:
     UPROPERTY() TObjectPtr<class UStaticMesh> Cube;
     UPROPERTY() TObjectPtr<class UStaticMesh> Cylinder;
     void BuildArena();
+    void RunSmokeTest();
+    bool bSmokeTest = false;
+    float SmokeWait = 0.f;
 };
