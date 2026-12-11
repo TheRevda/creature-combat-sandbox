@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(SandboxRuleTests LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(sandbox-rules-tests Tests/combat_rules_tests.cpp)
+target_include_directories(sandbox-rules-tests PRIVATE Source/CreatureSandbox)
+include(CTest)
+add_test(NAME stamina-and-telegraph COMMAND sandbox-rules-tests)

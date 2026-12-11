@@ -1,0 +1,13 @@
+name: Combat rules
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  rules:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: cmake -S . -B build-tests
+      - run: cmake --build build-tests --config Release
+      - run: ctest --test-dir build-tests -C Release --output-on-failure

@@ -1,0 +1,14 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Releases/
+build-tests/
+.vs/
+*.sln
+*.vcxproj*
+*.suo
+*.opensdf
+*.db
+__pycache__/
