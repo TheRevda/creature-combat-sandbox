@@ -4,18 +4,20 @@ Run after BuildCookRun and the packaged smoke check. No third-party packages.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
+version = re.search(r'^ProjectVersion=(\d+\.\d+\.\d+)$', (root / 'Config' / 'DefaultGame.ini').read_text(), re.MULTILINE).group(1)
 stage = root / "Saved" / "StagedBuilds" / "Windows"
 if not (stage / "CreatureSandbox.exe").is_file():
     raise SystemExit("No Windows staging output; package the project first")
 if subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip():
     raise SystemExit("Commit source changes before creating release provenance")
 revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-destination = root / "Releases" / "CreatureCombatSandbox-0.1.0-Windows.zip"
+destination = root / "Releases" / f"CreatureCombatSandbox-{version}-Windows.zip"
 destination.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
     count = 0
@@ -25,7 +27,7 @@ with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as
             continue
         archive.write(path, (Path("Windows") / relative).as_posix())
         count += 1
-    archive.writestr("README-Windows.txt", (root / "docs" / "release-v0.1.0.md").read_text(encoding="utf-8"))
+    archive.writestr("README-Windows.txt", (root / "docs" / f"release-v{version}.md").read_text(encoding="utf-8"))
     archive.writestr("build-info.json", json.dumps({
         "source_commit": revision, "engine": "5.7.4", "configuration": "Development",
         "platform": "Windows x64 / DirectX 11", "debug_symbols": False,

@@ -37,11 +37,25 @@ That compilation found an incorrect call to `ADirectionalLight::GetDirectionalLi
 - The portable rules suite has passed locally and in Windows/Linux GitHub Actions.
 - Editor/content generation and Windows cooking/packaging have now succeeded after installing the SDK. The packaged executable has been launched and visually checked; actual captures are in `docs/images`.
 - The packaged integration check passes 15 assertions, including ability costs, cooldown rejection, interruption, protection, extraction, and defeat. It calls gameplay actions directly and does not replace input or camera playtesting.
-- The opponent uses direct movement rather than navigation. The pillars may obstruct it.
-- Lunge applies its damage check immediately within reach; it is not a swept hit along the later movement path.
-- Bite and lunge currently use distance and facing checks, without a line-of-sight trace. Walls can therefore produce incorrect hits.
+- In 0.1.0 the opponent used direct movement, lunge damage was immediate, and attacks lacked wall traces. Those were the concrete problems targeted by 0.2.0 below.
 
 The first Windows preview is playable, but manual acceptance testing remains incomplete. The checklist distinguishes observed UI behavior, automated state checks, and untested cases rather than treating all three as equivalent.
+
+## Version 0.2.0: contact and cover
+
+The bite still uses reach and facing, but now also requires an unobstructed center-to-center visibility trace. Pulse and the enemy impact share that cover rule. Ignoring the attacker and target in the trace makes the relevant question whether arena geometry lies between them. This is deliberately conservative: a partially exposed creature may still be protected if its center is behind cover.
+
+Lunge now records its launch position and direction and opens a 0.35-second contact window. Each gameplay tick sweeps a small attack sphere over the movement since the previous tick. A valid enemy contact must also pass the cover check, applies 32 damage, and closes the window. Starting the ability no longer performs a 450-unit instant damage check. Dodge cancels an active lunge. The integration test checks delayed contact and rejects a second hit from the same lunge.
+
+## Version 0.2.0: getting around pillars
+
+This scene is one flat arena, so it uses a bounded 32-by-24-cell A* grid rather than an engine-wide navigation system. The planner samples capsule occupancy and sweeps each candidate edge. Eight-direction movement is permitted, but diagonal edges cannot cut blocked corners. The engine-independent A* implementation has tests for the only opening in a wall, unreachable targets, blocked corners and rejected edges.
+
+The creature walks directly when its capsule has clearance. Otherwise it follows waypoints and periodically replans against the target's location; shortcuts are accepted only after another capsule sweep. Occupancy is rebuilt when planning, allowing moved blockers to affect the next route. This is not a solution for slopes, multiple floors or larger maps, and no general performance claim is made.
+
+The packaged test places the opponent and player on opposite sides of an actual pillar, checks the planned detour, then lets real AI and character-movement ticks run. It verifies that the opponent reaches the player's side, rather than treating a nonempty array of waypoints as proof of movement. All 24 integration assertions pass.
+
+The updated combat was played in the packaged window. After opponent defeat, the user completed movement and F interaction at the beacon; the completion overlay was also inspected. The record identifies that human-assisted step explicitly. The README animation shows the updated combat, while the victory still records the final state.
 
 ## Assistance and ownership
 

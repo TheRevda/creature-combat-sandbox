@@ -25,13 +25,15 @@ void ASandboxHUD::DrawHUD()
     if(!Mode || !Player) return;
     const float W=Canvas->SizeX,H=Canvas->SizeY;
     const FLinearColor Gold(.95f,.76f,.4f),Teal(.12f,.85f,.65f);
+    DrawRect(FLinearColor(.015f,.025f,.05f,.86f),0,0,W,86);
     Label(TEXT("CREATURE COMBAT SANDBOX"),24,22,Gold,1.2f);
     Label(Mode->bEnemyDown ? TEXT("Reach the green beacon and press F to extract") : TEXT("Defeat the sentinel. Leave its marked attack zone before impact."),24,54,FLinearColor::White,.9f);
     Bar(TEXT("LIFE"),Player->Health,Player->MaxHealth,24,H-100,FLinearColor(.9f,.25f,.2f));
     Bar(TEXT("STAMINA"),static_cast<float>(Player->Stamina.Value),100,340,H-100,Teal);
+    DrawRect(FLinearColor(.015f,.025f,.05f,.9f),W-364,H-118,340,92);
     Label(FString::Printf(TEXT("Q  Lunge  [25]  %s"),Player->LungeCooldown>0 ? *FString::Printf(TEXT("%.1fs"),Player->LungeCooldown) : TEXT("READY")),W-340,H-104,Gold,.9f);
     Label(FString::Printf(TEXT("E  Pulse   [40]  %s"),Player->PulseCooldown>0 ? *FString::Printf(TEXT("%.1fs"),Player->PulseCooldown) : TEXT("READY")),W-340,H-74,Teal,.9f);
-    Label(TEXT("WASD move | Mouse look | LMB bite | Shift sprint | Space dodge | Esc pause | R restart"),24,H-25,FLinearColor(.75f,.83f,.88f),.75f);
+    Label(TEXT("WASD move | Mouse look | LMB/J bite | Shift sprint | Space dodge | Esc pause | R restart"),24,H-25,FLinearColor(.75f,.83f,.88f),.75f);
     DrawLine(W*.5f-5,H*.5f,W*.5f+5,H*.5f,FLinearColor::White);
     DrawLine(W*.5f,H*.5f-5,W*.5f,H*.5f+5,FLinearColor::White);
     if(Mode->Enemy && !Mode->bEnemyDown)

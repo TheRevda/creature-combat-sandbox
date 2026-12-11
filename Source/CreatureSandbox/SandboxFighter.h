@@ -19,6 +19,8 @@ public:
     void Lunge();
     void Pulse();
     void Dodge();
+    bool HasClearAttack(const AActor* Target) const;
+    TArray<FVector> BuildRouteTo(const FVector& Target) const;
     float Health = 100.f;
     float MaxHealth = 100.f;
     float LungeCooldown = 0.f;
@@ -39,6 +41,13 @@ private:
     float Recovery = 0.f;
     float WalkTime = 0.f;
     bool bSprint = false;
+    float LungeRemaining = 0.f;
+    FVector LungePrevious = FVector::ZeroVector;
+    FVector LungeDirection = FVector::ForwardVector;
+    float RouteRefresh = 0.f;
+    TArray<FVector> Route;
+    int32 RouteIndex = 0;
+    FVector RouteTarget = FVector::ZeroVector;
     FVector LockedTarget = FVector::ZeroVector;
     void MoveForward(float Value);
     void MoveRight(float Value);
@@ -48,6 +57,8 @@ private:
     void SprintOff();
     bool CanAct() const;
     void HitOpponent(float Damage, float Reach);
+    void ResolveLungeContact(float DeltaSeconds);
+    void ChaseTarget(const FVector& Target,float DeltaSeconds);
 };
 
 UCLASS()

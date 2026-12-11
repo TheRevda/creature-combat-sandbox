@@ -120,6 +120,7 @@ void ASandboxFighter::Tick(float Dt)
         BodyParts[Index]->SetRelativeRotation(FRotator(FMath::Sin(WalkTime*11.f+Index*PI)*Movement*25.f,0,0));
     if (!bEnemy)
     {
+        ResolveLungeContact(Dt);
         const bool Moving=GetLastMovementInputVector().SizeSquared()>.01;
         const bool Sprinting=bSprint && Moving && Stamina.Spend(20.0*Dt);
         GetCharacterMovement()->MaxWalkSpeed=Sprinting ? 720.f : 460.f;
@@ -136,7 +137,7 @@ void ASandboxFighter::Tick(float Dt)
         Windup-=Dt;
         if (Windup<=0)
         {
-            if (SandboxRules::InTelegraph(Player->GetActorLocation().X,Player->GetActorLocation().Y,LockedTarget.X,LockedTarget.Y,190)) Player->ReceiveHit(22);
+            if (SandboxRules::InTelegraph(Player->GetActorLocation().X,Player->GetActorLocation().Y,LockedTarget.X,LockedTarget.Y,190) && HasClearAttack(Player)) Player->ReceiveHit(22);
             WarningDisc->SetHiddenInGame(true);
             Windup=-1; Recovery=1.3f;
         }
@@ -144,7 +145,7 @@ void ASandboxFighter::Tick(float Dt)
     }
     if (Recovery>0) return;
     FVector Direction=Player->GetActorLocation()-GetActorLocation(); Direction.Z=0;
-    if (Direction.Size2D()<240.f)
+    if (Direction.Size2D()<240.f && HasClearAttack(Player))
     {
         LockedTarget=Player->GetActorLocation(); LockedTarget.Z=5;
         WarningDisc->SetWorldLocation(LockedTarget);
@@ -154,9 +155,7 @@ void ASandboxFighter::Tick(float Dt)
     }
     else
     {
-        Direction.Normalize();
-        SetActorRotation(Direction.Rotation());
-        AddMovementInput(Direction);
+        ChaseTarget(Player->GetActorLocation(),Dt);
     }
 }
 
@@ -187,7 +186,7 @@ void ASandboxFighter::HitOpponent(float Damage,float Reach)
     ASandboxGameMode* Mode=Cast<ASandboxGameMode>(GetWorld()->GetAuthGameMode());
     if (!Mode || !Mode->Enemy || Mode->bEnemyDown) return;
     FVector To=Mode->Enemy->GetActorLocation()-GetActorLocation(); To.Z=0;
-    if (To.Size2D()<=Reach && FVector::DotProduct(GetActorForwardVector(),To.GetSafeNormal())>.25f)
+    if (FVector::Dist(GetActorLocation(),Mode->Enemy->GetActorLocation())<=Reach && FVector::DotProduct(GetActorForwardVector(),To.GetSafeNormal())>.25f && HasClearAttack(Mode->Enemy))
         Mode->Enemy->ReceiveHit(Damage);
 }
 
@@ -197,7 +196,9 @@ void ASandboxFighter::Lunge()
     if (!CanAct() || LungeCooldown>0 || !Stamina.Spend(25)) return;
     LungeCooldown=4; Invulnerable=.15f;
     DrawDebugLine(GetWorld(),GetActorLocation(),GetActorLocation()+GetActorForwardVector()*450,FColor::Orange,false,.3f,0,5.f);
-    HitOpponent(32,450);
+    LungeRemaining=.35f;
+    LungePrevious=GetActorLocation();
+    LungeDirection=GetActorForwardVector();
     LaunchCharacter(GetActorForwardVector()*850+FVector(0,0,80),true,true);
 }
 void ASandboxFighter::Pulse()
@@ -206,12 +207,13 @@ void ASandboxFighter::Pulse()
     PulseCooldown=7;
     DrawDebugSphere(GetWorld(),GetActorLocation(),650,24,FColor::Cyan,false,.4f,0,3.f);
     ASandboxGameMode* Mode=Cast<ASandboxGameMode>(GetWorld()->GetAuthGameMode());
-    if (Mode->Enemy && FVector::Dist2D(GetActorLocation(),Mode->Enemy->GetActorLocation())<650 && !Mode->bEnemyDown) Mode->Enemy->ApplyPulse();
+    if (Mode->Enemy && FVector::Dist(GetActorLocation(),Mode->Enemy->GetActorLocation())<650 && !Mode->bEnemyDown && HasClearAttack(Mode->Enemy)) Mode->Enemy->ApplyPulse();
 }
 void ASandboxFighter::Dodge()
 {
     if (!CanAct() || DodgeCooldown>0 || !Stamina.Spend(20)) return;
     DodgeCooldown=1.2f; Invulnerable=.28f;
+    LungeRemaining=0;
     FVector Direction=GetLastMovementInputVector().GetSafeNormal();
     if (Direction.IsNearlyZero()) Direction=GetActorForwardVector();
     LaunchCharacter(Direction*950+FVector(0,0,40),true,true);

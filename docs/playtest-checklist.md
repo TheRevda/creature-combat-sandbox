@@ -2,6 +2,16 @@
 
 Initial validation: December 11, 2026, Windows 11, Unreal 5.7.4 Development package. This record distinguishes visual observations from the 15 opt-in engine integration assertions. The first preview release tag identifies the source revision.
 
+## Version 0.2.0 update
+
+Both portable suites pass locally: resource/telegraph boundaries and obstacle routing. The packaged integration check now passes 24 assertions. Additional cases cover bite/pulse/lunge/enemy attacks blocked by a real arena wall, no instant distant lunge damage, a swept contact after movement, one hit per lunge, a pillar detour, and actual AI movement following that route for several world seconds.
+
+A packaged combat playthrough was performed through the native game window: start, bite input, pulse, lunge input, opponent defeat and beacon unlock. The user then walked to the beacon with WASD and pressed F, confirming completion. The resulting **ENCOUNTER COMPLETE** overlay was also visually inspected and saved in [the victory capture](images/victory.png). This verifies the complete encounter loop jointly; it is not an automated input test. HUD text contrast was visually inspected in the updated build.
+
+Remaining manual cases: moving across the telegraph boundary, sustained sprint exhaustion, many display sizes, cover at varying heights, and a clean-machine installation. The table below retains the original 0.1.0 observations as history; full extraction is now verified in 0.2.0.
+
+## Version 0.1.0 record
+
 | Check | Expected result | Result |
 | --- | --- | --- |
 | Fresh launch | Intro overlay; encounter waits for Enter | Observed in package |

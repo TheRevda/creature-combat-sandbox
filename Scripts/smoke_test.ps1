@@ -1,4 +1,4 @@
-param([string]$PackageRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Releases\Windows'))
+param([string]$PackageRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'Releases\0.2.0\Windows'))
 $ErrorActionPreference = 'Stop'
 $executable = Join-Path $PackageRoot 'CreatureSandbox\Binaries\Win64\CreatureSandbox.exe'
 if (!(Test-Path -LiteralPath $executable)) { throw 'Build the Windows package first.' }
